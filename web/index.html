@@ -114,78 +114,63 @@
         <h2>What the model does</h2>
         <p>
           Our model estimates a borrower’s <strong>probability of default (PD)</strong> from credit history & behavior.
-          Decision bands are simple: PD ≤ <strong>THRESH_APPROVE</strong> → <strong>APPROVE</strong>, between thresholds →
-          <strong>CONDITIONAL</strong>, PD ≥ <strong>THRESH_REJECT</strong> → <strong>REJECT</strong>.
+          Decision bands are simple: PD ≤ <strong data-approve>10%</strong> → <strong>APPROVE</strong>, between thresholds →
+          <strong>CONDITIONAL</strong>, PD ≥ <strong data-reject>25%</strong> → <strong>REJECT</strong>.
         </p>
         <ul class="bullets">
           <li>Sensitive to debt-to-income & utilization</li>
           <li>Considers inquiries, delinquencies & public records</li>
-          <li>Transparent, auditable thresholds</li>
+          <li>Every decision is saved with the cutoffs and model version used</li>
         </ul>
       </div>
 
-      <!-- Animated bars -->
+      <!-- Filled in from /model_info by app.js -->
       <div class="viz-card">
-        <svg viewBox="0 0 320 200" class="viz-bars" role="img" aria-label="Feature importances">
+        <h3 class="viz-heading">What the model relies on most</h3>
+        <svg viewBox="0 0 240 245" class="viz-bars" role="img" aria-label="The five inputs the model relies on most">
           <defs>
             <linearGradient id="g1" x1="0" x2="1">
-              <stop offset="0%" stop-color="#b494ff"/>
-              <stop offset="100%" stop-color="#baafc7"/>
+              <stop offset="0%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#b494ff"/>
             </linearGradient>
           </defs>
-          <g transform="translate(30,50)">
-            <!-- Add margin above bars -->
-            <text x="0" y="-20" class="viz-title">Debt-To-Income Ratio</text>
-          
-            <!-- First bar -->
-            <g class="bar" data-w="220">
-              <rect x="0" y="0" width="0" height="18" rx="4" fill="url(#g1)"></rect>
-              <text x="0" y="32">Credit Grade</text> <!-- push label below -->
+          <g transform="translate(4,4)">
+            <g class="bar" data-w="220" transform="translate(0,0)">
+              <rect width="0" height="16" rx="4" fill="url(#g1)"></rect>
+              <text y="18">Payment to income</text>
             </g>
-          
-            <!-- Second bar -->
-            <g class="bar" data-w="190" transform="translate(0,60)">
-              <rect width="0" height="18" rx="4" fill="url(#g1)"></rect>
-              <text x="0" y="32">Payment ratio</text>
+            <g class="bar" data-w="184" transform="translate(0,50)">
+              <rect width="0" height="16" rx="4" fill="url(#g1)"></rect>
+              <text y="18">Credit grade</text>
             </g>
-          
-            <!-- Third bar -->
-            <g class="bar" data-w="170" transform="translate(0,120)">
-              <rect width="0" height="18" rx="4" fill="url(#g1)"></rect>
-              <text x="0" y="32">pub_rec</text>
+            <g class="bar" data-w="157" transform="translate(0,100)">
+              <rect width="0" height="16" rx="4" fill="url(#g1)"></rect>
+              <text y="18">Debt to income</text>
             </g>
-          
-            <!-- Fourth bar -->
-            <g class="bar" data-w="150" transform="translate(0,180)">
-              <rect width="0" height="18" rx="4" fill="url(#g1)"></rect>
-              <text x="0" y="32">grade</text>
+            <g class="bar" data-w="136" transform="translate(0,150)">
+              <rect width="0" height="16" rx="4" fill="url(#g1)"></rect>
+              <text y="18">Credit utilization</text>
             </g>
-          
-            <!-- Fifth bar -->
-            <g class="bar" data-w="130" transform="translate(0,240)">
-              <rect width="0" height="18" rx="4" fill="url(#g1)"></rect>
-              <text x="0" y="32">payment_inc_ratio</text>
+            <g class="bar" data-w="47" transform="translate(0,200)">
+              <rect width="0" height="16" rx="4" fill="url(#g1)"></rect>
+              <text y="18">Recent delinquencies</text>
             </g>
           </g>
+        </svg>
+      </div>
+    </div>
+  </section>
 
-
-<!-- ============ FULLSCREEN BACKGROUND VIDEO SECTION ============ -->
-<section class="section video-section">
-  <video class="bg-video" autoplay muted loop playsinline>
-    <source src="city.mp4" type="video/mp4">
-    Your browser does not support the video tag.
-  </video>
-
-  <div class="video-overlay">
-    <h2 class="overlay-title">Finance Reimagined</h2>
-    <p class="overlay-sub">
-      Harnessing data, transparency, and explainability — this model gives you 
-      insight that goes beyond a traditional credit score.
-    </p>
-    <a href="#cta" class="cta big">Learn More</a>
-  </div>
-</section>
-
+  <section class="section video-section">
+    <div class="video-overlay">
+      <h2 class="overlay-title">Finance Reimagined</h2>
+      <p class="overlay-sub">
+        Harnessing data, transparency, and explainability — this model gives you
+        insight that goes beyond a traditional credit score.
+      </p>
+      <a href="#cta" class="cta big">Learn More</a>
+    </div>
+  </section>
 
   <!-- ============ TRAINING ============ -->
   <section class="section training" id="training">
@@ -194,15 +179,15 @@
         <h2>How I Trained It</h2>
         <p>
           I built the model on <strong>synthetic credit data</strong> and focused on transparency end‑to‑end:
-          feature engineering → tree‑based training → clear, auditable thresholds that map a
+          feature engineering → model comparison → clear, auditable thresholds that map a
           <strong>Probability of Default (PD)</strong> to a decision.
         </p>
         <ul class="bullets">
           <li><strong>Feature signals:</strong> DTI, credit utilization (<strong>revol_util</strong>), grade / sub‑grade, inquiries, delinquencies, public records, employment length, open accounts.</li>
-          <li><strong>Model:</strong> Random Forest (tree ensemble) with class balancing and emphasis on interpretable signals.</li>
-          <li><strong>Thresholds:</strong> PD ≤ <strong>threshold_approve</strong> → <strong>Approve</strong>;
+          <li><strong>Model:</strong> Logistic regression, chosen over two Random Forests because its probabilities were more accurate.</li>
+          <li><strong>Thresholds:</strong> PD ≤ <strong data-approve>10%</strong> → <strong>Approve</strong>;
               between thresholds → <strong>Conditional</strong>;
-              PD ≥ <strong>threshold_reject</strong> → <strong>Reject</strong>.</li>
+              PD ≥ <strong data-reject>25%</strong> → <strong>Reject</strong>.</li>
         </ul>
       </div>
   
@@ -210,8 +195,8 @@
         <div class="slide one">
           <h3>1 — Feature Engineering</h3>
           <ul>
-            <li>Derived ratios: <strong>Debt‑to‑Income (DTI)</strong>, <strong>revol_util</strong>.</li>
-            <li>Encoded <strong>grade</strong> and <strong>sub‑grade</strong> into numeric features.</li>
+            <li>Derived ratios: <strong>debt‑to‑income</strong> and <strong>loan payment‑to‑income</strong>.</li>
+            <li>Turned <strong>sub‑grade</strong> into a 1 to 35 scale.</li>
             <li>Binary flags for <strong>delinquencies</strong>, <strong>derogatories</strong>, and <strong>public records</strong>.</li>
             <li>Profile features: <strong>employment length</strong>, <strong>recent inquiries</strong>, <strong>open accounts</strong>.</li>
           </ul>
@@ -220,20 +205,20 @@
         <div class="slide two">
           <h3>2 — Model Training</h3>
           <ul>
-            <li>Trained a <strong>Random Forest</strong> on the engineered features.</li>
-            <li>Applied <strong>class balancing</strong> so Approve / Conditional / Reject are well represented.</li>
+            <li>Compared <strong>logistic regression</strong> with two <strong>Random Forests</strong> on held‑out data.</li>
+            <li>Dropped <strong>class balancing</strong>, which made predicted risk far too high.</li>
             <li>Kept features that can be surfaced to users for <strong>explainability</strong>.</li>
           </ul>
         </div>
   
         <div class="slide three">
-          <h3>3 — Threshold Calibration</h3>
+          <h3>3 — Decision Cutoffs</h3>
           <ul>
             <li>Model outputs a <strong>PD score</strong> for each application.</li>
             <li>Mapped PD to decisions with <strong>auditable thresholds</strong>:</li>
-            <li><strong>PD ≤ threshold_approve</strong> → <strong>Approve</strong></li>
-            <li><strong>threshold_approve &lt; PD &lt; threshold_reject</strong> → <strong>Conditional</strong></li>
-            <li><strong>PD ≥ threshold_reject</strong> → <strong>Reject</strong></li>
+            <li><strong>PD ≤ <span data-approve>10%</span></strong> → <strong>Approve</strong></li>
+            <li><strong>Between the two</strong> → <strong>Conditional</strong></li>
+            <li><strong>PD ≥ <span data-reject>25%</span></strong> → <strong>Reject</strong></li>
           </ul>
         </div>
       </div>
@@ -248,10 +233,11 @@
       <h2>Ready to see it in action?</h2>
       <p class="cta-diff">
         Unlike generic credit demos, this one couples <strong>feature transparency</strong> (live signals and dial ticks)
-        with <strong>calibrated thresholds</strong> and an <strong>explainable loading flow</strong>—so you can see
+        with <strong>clear cutoffs</strong> and an <strong>explainable loading flow</strong>—so you can see
         what’s happening and why each decision appears.
       </p>
       <p>Try the live demo — enter details and get an instant decision.</p>
+      <p id="statsLine" class="note" aria-live="polite"></p>
       <a href="#demo" class="cta big cta-animated">Try the Demo</a>
      
       <div class="cta-particles" aria-hidden="true"></div>
@@ -276,7 +262,7 @@
         <div class="grid">
           <div class="field"><label>Monthly Income</label><input id="monthly_income" type="number" min="0" value="5000"></div>
           <div class="field"><label>Current Monthly Debt (ex-housing)</label><input id="monthly_debt" type="number" min="0" value="500"></div>
-          <div class="field" id="loan-amount-field"><label>Desired Loan Amount</label><input id="loan_amount" type="number" min="0" value="10000"></div>
+          <div class="field" id="loan-amount-field"><label>Desired Loan Amount</label><input id="loan_amount" type="number" min="100" max="50000" value="10000"></div>
           <div class="field"><label>Assumed Term (months)</label><select id="term"><option>36</option><option>60</option></select></div>
           <div class="field">
             <label>Purpose of Loan</label>
@@ -308,11 +294,9 @@
               <option value="10">10+ years</option>
             </select>
           </div>
-          <div class="field"><label>Short Employment (&lt; 1 year)?</label><select id="short_emp"><option value="0" selected>No</option><option value="1">Yes</option></select></div>
           <div class="field"><label>Home Ownership</label><select id="home_ownership"><option>RENT</option><option selected>MORTGAGE</option><option>OWN</option><option>OTHER</option></select></div>
-          <div class="field"><label>Grade</label><select id="grade"><option>A</option><option selected>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
           <div class="field">
-            <label>Sub-Grade</label>
+            <label>Credit Grade (A1 is best)</label>
             <select id="subgrade">
               <option value="A1">A1</option><option value="A2">A2</option><option value="A3">A3</option><option value="A4">A4</option><option value="A5">A5</option>
               <option value="B1" selected>B1</option><option value="B2">B2</option><option value="B3">B3</option><option value="B4">B4</option><option value="B5">B5</option>
@@ -363,17 +347,20 @@
                 <div class="pd-sub">Probability of Default</div>
               </div>
             </div>
+            <p id="payment" class="result-line"></p>
+            <p id="maxLoan" class="result-line strong"></p>
             <div class="note">
-              Thresholds: <strong>&lt;= THRESH_APPROVE → APPROVE</strong> •
+              Thresholds: <strong>up to <span data-approve>10%</span> → APPROVE</strong> •
               <strong>between → CONDITIONAL</strong> •
-              <strong>&gt;= THRESH_REJECT → REJECT</strong>
+              <strong><span data-reject>25%</span> or more → REJECT</strong>
             </div>
           </div>
         </div>
       </div>
     </section>
-    <details class="reasons" id="reasonsBox" open>
+    <details class="reasons" id="reasonsBox" open hidden>
     <summary>Why this decision?</summary>
+    <p class="note">Compared with an average applicant, largest effect first. These are the terms of the model's own calculation.</p>
     <ul id="reasonsList"></ul>
     </details>
 
@@ -406,16 +393,8 @@
             <li><a href="#about">About</a></li>
             <li><a href="#training">How I trained</a></li>
             <li><a href="#cta">Try the Demo</a></li>
-          </ul>
-        </div>
-    
-        <!-- Right: Resources -->
-        <div class="footer-col">
-          <h4>Resources</h4>
-          <ul>
-            <li><a href="#" target="_blank" rel="noopener">Resume</a></li>
-            <li><a href="#" target="_blank" rel="noopener">Blog</a></li>
-            <li><a href="#" target="_blank" rel="noopener">Newsletter</a></li>
+            <li><a href="history.html">Decision history (admin)</a></li>
+            <li><a href="/docs">API docs</a></li>
           </ul>
         </div>
       </div>
@@ -439,11 +418,11 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <!-- App -->
-  <script src="app.js?v=8" defer></script>
+  <script src="app.js?v=10" defer></script>
   <!-- AI Help: floating button + chat window -->
 <button id="aiHelpBtn" class="ai-fab" aria-label="AI Help">🤖</button>
 
-<div id="aiChat" class="ai-chat open" >
+<div id="aiChat" class="ai-chat" hidden>
   <div class="ai-head">
     <strong>CrediVibe powered by Cerebras AI</strong>
     <button id="aiClose" class="ai-x" aria-label="Close">✕</button>
@@ -459,23 +438,6 @@
     <textarea id="aiInput" rows="2" placeholder="Ask any question related to your report"></textarea>
     <button class="ai-send" aria-label="Send">Send</button>
   </form>
-</div>
-<!-- Floating AI Chat -->
-<div id="aiChatWidget">
-  <button id="aiHelpBtn" class="ai-btn" aria-expanded="false" aria-controls="aiChat">🤖</button>
-
-  <div id="aiChat" class="ai-panel hidden" >
-    <div class="ai-header">
-      <span>CrediVibe powered by Cerebras AI</span>
-      <button id="aiClose" class="ai-close" aria-label="Close">×</button>
-    </div>
-    <div id="aiMsgs" class="ai-msgs"></div>
-    <form id="aiForm" class="ai-form" autocomplete="off">
-      <textarea id="aiInput" rows="2" placeholder="Ask me anything about grades, subgrades, DTI…"></textarea>
-      <button type="submit">Send</button>
-    </form>
-  </div>
-</div>
 </div>
 </body>
 </html>

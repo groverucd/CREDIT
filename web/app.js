@@ -1,17 +1,9 @@
 (() => {
     // ------------- Utils -------------
-    const BASE = window.location.origin.includes("onrender.com")
-      ? window.location.origin
-      : "https://credit-6wok.onrender.com";
+    const BASE = window.location.origin; // the API serves this page
     const $ = (id) => document.getElementById(id);
     const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
     const pct = (a, b) => (b > 0 ? (a / b) * 100 : 0);
-    const subGradeNum = (sg) => {
-      const m = /^([A-G])([1-5])$/.exec(String(sg).toUpperCase().trim());
-      if (!m) return 10;
-      return (m[1].charCodeAt(0) - 65) * 5 + parseInt(m[2], 10) + 1; // 1..35
-    };
-  
     const apiBaseEl = $("apiBase"); if (apiBaseEl) apiBaseEl.textContent = BASE;
     const yearEl = $("year"); if (yearEl) yearEl.textContent = new Date().getFullYear();
   
@@ -287,15 +279,6 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
     document.querySelectorAll(".step .next").forEach(b => b.addEventListener("click", nextStep));
     document.querySelectorAll(".step .prev").forEach(b => b.addEventListener("click", prevStep));
   
-    const purposeEl = $("purpose");
-    const loanAmountField = $("loan-amount-field");
-    function updateLoanAmountVisibility(){
-      if (!purposeEl || !loanAmountField) return;
-      loanAmountField.style.display = purposeEl.value === "credit_card" ? "none" : "";
-    }
-    if (purposeEl) purposeEl.addEventListener("change", updateLoanAmountVisibility);
-    updateLoanAmountVisibility();
-  
     const badgeEl = $("badge");
     const kpdEl = $("kpd");
     const resetBtn = $("reset");
@@ -305,52 +288,41 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
         inp.value = defaults[inp.id] ?? (inp.min || 0);
       });
       $("emp_length").value = "4";
-      $("grade").value = "B";
       $("subgrade").value = "B1";
       $("home_ownership").value = "MORTGAGE";
       $("any_delinq").value = "0";
       $("any_derog").value = "0";
-      $("short_emp").value = "0";
       $("term").value = "36";
       $("purpose").value = "car";
-      updateLoanAmountVisibility();
       badgeEl.className = "badge"; badgeEl.textContent = "—";
       kpdEl.textContent = "—";
+      $("reasonsBox").hidden = true;
       $("status").textContent = "";
       $("result").hidden = true;
       showStep(0);
     });
   
+    // Sends raw answers only. The server works out the ratios, so the
+    // page and the model can never disagree about how they are calculated.
     function makePayload(){
-      const getN = (id) => parseFloat($(id).value || 0);
-      const getI = (id) => parseInt($(id).value || 0, 10);
-  
-      const delinq_2yrs = getI("delinq_2yrs");
-      const monthly_income = getN("monthly_income");
-      const monthly_debt = getN("monthly_debt");
-      const emp_length_num = getI("emp_length");
-      const grade = $("grade").value;
-      const subgrade = $("subgrade").value;
-      const home_ownership = $("home_ownership").value;
-      const inq_last_6mths = getI("inq6");
-      const open_acc = getI("open_acc");
-      const revol_util = clamp(getN("revol_util"), 0, 100);
-      const pub_rec = getI("pub_rec");
-      const last_delinq_none = $("any_delinq").value === "0" ? 1 : 0;
-      const last_major_derog_none = $("any_derog").value === "0" ? 1 : 0;
-      const short_emp = getI("short_emp");
-      const purpose = $("purpose").value;
-  
-      const dti = clamp(pct(monthly_debt, monthly_income), 0, 100);
-      const payment_inc_ratio = dti;
-      const delinq_2yrs_zero = delinq_2yrs === 0 ? 1 : 0;
-      const pub_rec_zero = pub_rec === 0 ? 1 : 0;
-      const sub_grade_num = subGradeNum(subgrade);
-  
+      const num = (id) => parseFloat($(id).value) || 0;
+      const int = (id) => parseInt($(id).value, 10) || 0;
       return {
-        delinq_2yrs, delinq_2yrs_zero, dti, emp_length_num, grade, home_ownership, inq_last_6mths,
-        last_delinq_none, last_major_derog_none, open_acc, payment_inc_ratio, pub_rec, pub_rec_zero,
-        purpose, revol_util, short_emp, sub_grade_num
+        monthly_income: num("monthly_income"),
+        monthly_debt: num("monthly_debt"),
+        loan_amount: num("loan_amount"),
+        term_months: int("term"),
+        sub_grade: $("subgrade").value,
+        revol_util: num("revol_util"),
+        delinq_2yrs: int("delinq_2yrs"),
+        inquiries_6mo: int("inq6"),
+        open_accounts: int("open_acc"),
+        public_records: int("pub_rec"),
+        employment_years: int("emp_length"),
+        ever_delinquent: $("any_delinq").value === "1",
+        major_derogatory: $("any_derog").value === "1",
+        home_ownership: $("home_ownership").value,
+        purpose: $("purpose").value
       };
     }
   
@@ -379,77 +351,14 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
     }
   
     async function runScoring(){
-      const r = await fetch(`${BASE}/predict`, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(makePayload()) });
-      return r.json();
-    }
-  
-    // --------- Reasons (why decision) ----------
-    function getCurrentInputs() {
-      const valN = (id, d=0) => parseFloat((document.getElementById(id)?.value ?? d));
-      const valI = (id, d=0) => parseInt((document.getElementById(id)?.value ?? d), 10);
-      const valS = (id) => (document.getElementById(id)?.value ?? "");
-  
-      const monthly_income = valN("monthly_income", 0);
-      const monthly_debt   = valN("monthly_debt", 0);
-      const dti            = clamp((monthly_debt / Math.max(1, monthly_income)) * 100, 0, 100);
-      const revol_util     = clamp(valN("revol_util", 0), 0, 100);
-      const inq6           = valI("inq6", 0);
-      const delinq_2yrs    = valI("delinq_2yrs", 0);
-      const pub_rec        = valI("pub_rec", 0);
-      const any_derog      = (document.getElementById("any_derog")?.value === "1");
-      const any_delinq     = (document.getElementById("any_delinq")?.value === "1");
-      const emp_length_num = valI("emp_length", 0);
-      const open_acc       = valI("open_acc", 0);
-      const grade          = valS("grade");
-      const subgrade       = valS("subgrade");
-  
-      return {
-        monthly_income, monthly_debt, dti, revol_util, inq6,
-        delinq_2yrs, pub_rec, any_derog, any_delinq,
-        emp_length_num, open_acc, grade, subgrade
-      };
-    }
-    function explainDecision(decision) {
-      const x = getCurrentInputs();
-      const bullets = [];
-  
-      // Negative contributors
-      if (x.dti > 45)       bullets.push(`High debt‑to‑income (${x.dti.toFixed(1)}% > 45%).`);
-      else if (x.dti > 35)  bullets.push(`Moderate debt‑to‑income (${x.dti.toFixed(1)}% > 35%).`);
-  
-      if (x.revol_util > 80)       bullets.push(`Very high credit utilization (${x.revol_util.toFixed(0)}% > 80%).`);
-      else if (x.revol_util > 60)  bullets.push(`High credit utilization (${x.revol_util.toFixed(0)}% > 60%).`);
-  
-      if (x.inq6 >= 3)       bullets.push(`Several recent hard inquiries (${x.inq6}).`);
-      if (x.delinq_2yrs > 0) bullets.push(`Recent delinquencies (${x.delinq_2yrs} in last 2 years).`);
-      if (x.pub_rec > 0)     bullets.push(`Public records present (${x.pub_rec}).`);
-      if (x.any_derog)       bullets.push(`Major derogatory item reported (e.g., bankruptcy/charge‑off).`);
-  
-      // Positive contributors
-      const positives = [];
-      if (x.dti <= 30)         positives.push(`Low debt‑to‑income (${x.dti.toFixed(1)}% ≤ 30%).`);
-      if (x.revol_util <= 40)  positives.push(`Low credit utilization (${x.revol_util.toFixed(0)}% ≤ 40%).`);
-      if (x.inq6 <= 1)         positives.push(`Few recent inquiries (${x.inq6}).`);
-      if (x.delinq_2yrs === 0) positives.push(`No recent delinquencies.`);
-      if (x.pub_rec === 0)     positives.push(`No public records.`);
-      if (!x.any_derog)        positives.push(`No major derogatory items.`);
-      if (x.emp_length_num >= 8) positives.push(`Stable employment history (≥ 6 years).`);
-  
-      let headline = "";
-      let reasons = [];
-      if (decision === "APPROVE") {
-        headline = "Key factors that supported approval:";
-        reasons  = positives.slice(0, 4).concat(bullets.slice(0, 2));
-      } else if (decision === "REJECT") {
-        headline = "Primary factors that led to rejection:";
-        reasons  = bullets.slice(0, 5);
-        if (reasons.length < 3) reasons = bullets.concat(positives.slice(0, 2));
-      } else { // CONDITIONAL
-        headline = "Why this is conditional (what to improve):";
-        reasons  = bullets.slice(0, 4).concat(positives.slice(0, 2));
+      const r = await fetch(`${BASE}/score`, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(makePayload()) });
+      const body = await r.json().catch(() => ({}));
+      if (r.ok) return body;
+      if (r.status === 422) {
+        const field = body.detail?.[0]?.loc?.at(-1);
+        throw new Error(field ? `Please check this field: ${String(field).replaceAll("_", " ")}.` : "Please check your answers.");
       }
-  
-      return { headline, reasons };
+      throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
     }
   
     function renderDecision(data){
@@ -457,20 +366,22 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
       $("kpd").textContent = isFinite(pd) ? (pd*100).toFixed(2) + "%" : "—";
       const b = $("badge"); b.className = "badge";
   
-      // ---- Render reasons in details box ----
-      const box = document.getElementById("reasonsBox");
-      const list = document.getElementById("reasonsList");
-      if (box && list) {
-        const { headline, reasons } = explainDecision(data.decision || "");
-        const summary = box.querySelector("summary");
-        if (summary) summary.textContent = headline;
-        list.innerHTML = "";
-        reasons.forEach(r => {
-          const li = document.createElement("li");
-          li.textContent = r;
-          list.appendChild(li);
-        });
-      }
+      // Reasons come from the model itself, biggest effect first.
+      const box = $("reasonsBox"), list = $("reasonsList");
+      box.hidden = false;
+      list.textContent = "";
+      data.reasons.forEach(r => {
+        const li = document.createElement("li");
+        li.className = r.direction;
+        li.textContent = `${r.direction === "raises" ? "▲ Raises risk" : "▼ Lowers risk"}: ${r.text}`;
+        list.appendChild(li);
+      });
+      const money = (x) => "$" + Math.round(x).toLocaleString("en-US");
+      $("payment").textContent = `${money(data.monthly_payment)} a month, ${data.payment_to_income.toFixed(1)}% of income`;
+      $("maxLoan").textContent = data.max_approved_loan
+        ? `Largest loan this model would approve: ${money(data.max_approved_loan)}`
+        : "This model would not approve any loan size for these answers.";
+      showStats();
   
       if (data.decision === "APPROVE") {
         b.classList.add("approve");
@@ -493,7 +404,7 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
         b.textContent = "CONDITIONAL";
   
         // Floating question marks
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; window.gsap && i < 5; i++) {
           const q = document.createElement("div");
           q.textContent = "❓";
           q.style.position = "fixed";
@@ -511,7 +422,7 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
         b.textContent = "REJECT";
   
         // Shake the result card quickly
-        gsap.fromTo("#resultCard",
+        if (window.gsap) gsap.fromTo("#resultCard",
           { x: -6 },
           { x: 6, duration: 0.1, yoyo: true, repeat: 5, ease: "power1.inOut" }
         );
@@ -526,17 +437,45 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
       }
     }
   
+    function showStats(){
+      fetch(`${BASE}/stats`).then(r => r.ok ? r.json() : null).then(s => {
+        const n = s && s.applications_scored;
+        if (n) $("statsLine").textContent = `${n.toLocaleString("en-US")} application${n === 1 ? "" : "s"} scored so far`;
+      }).catch(() => {});
+    }
+    showStats();
+
+    // Fill in the cutoffs and the feature chart from the live model.
+    fetch(`${BASE}/model_info`).then(r => r.json()).then(info => {
+      const pctText = (x) => `${Math.round(x * 100)}%`;
+      document.querySelectorAll("[data-approve]").forEach(el => { el.textContent = pctText(info.thresholds.approve_below); });
+      document.querySelectorAll("[data-reject]").forEach(el => { el.textContent = pctText(info.thresholds.reject_above); });
+      const labels = { payment_to_income:"Payment to income", sub_grade_num:"Credit grade", dti:"Debt to income",
+        revol_util:"Credit utilization", delinq_2yrs:"Recent delinquencies", major_derogatory:"Major derogatory" };
+      const top = info.feature_importance.slice(0, 5);
+      document.querySelectorAll(".viz-bars .bar").forEach((bar, i) => {
+        const item = top[i]; if (!item) return;
+        const width = 220 * item.auc_drop / top[0].auc_drop;
+        bar.setAttribute("data-w", width);
+        const rect = bar.querySelector("rect");
+        if (window.gsap) gsap.killTweensOf(rect);
+        rect.setAttribute("width", width);
+        rect.style.width = `${width}px`;
+        bar.querySelector("text").textContent = labels[item.name] || item.name;
+      });
+    }).catch(() => {});
+
     const goBtn = $("go");
     if (goBtn){
       goBtn.addEventListener("click", async () => {
         const statusEl = $("status");
         const resultEl = $("result");
         goBtn.disabled = true; resultEl.hidden = true; statusEl.textContent = "Starting evaluation…";
-        const apiPromise = runScoring().catch(err => ({ error:String(err) }));
+        const apiPromise = runScoring().catch(err => ({ error: err.message }));
         await showLoadingSequence(statusEl);
         const data = await apiPromise; statusEl.textContent = "";
         if (data && !data.error) renderDecision(data);
-        else statusEl.textContent = "Sorry, something went wrong. Please try again.";
+        else statusEl.textContent = (data && data.error) || "Something went wrong. Please try again.";
         goBtn.disabled = false;
       });
     }
@@ -591,15 +530,11 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
     const y = document.getElementById('yearFooter');
     if (y) y.textContent = new Date().getFullYear();
 })();
-// ================= AI CHAT WIDGET (safe drop-in) =================
-// ================= AI CHAT WIDGET (safe drop-in) =================
-// ================= AI CHAT WIDGET (safe drop-in) =================
+// ================= AI CHAT WIDGET =================
 (() => {
   try {
     // Use your existing BASE to hit the right origin
-    var API_URL = (window.location.origin.includes("onrender.com"))
-      ? ("/api/ai-chat")
-      : ("https://credit-6wok.onrender.com/api/ai-chat");
+    var API_URL = "/api/ai-chat";
 
     // Grab elements (must exist in HTML — see earlier HTML snippet)
     var btn = document.getElementById("aiHelpBtn");
@@ -647,8 +582,8 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
       var any_delinq     = (document.getElementById("any_delinq") && document.getElementById("any_delinq").value === "1");
       var emp_length_num = valI("emp_length", 0);
       var open_acc       = valI("open_acc", 0);
-      var grade          = valS("grade");
       var subgrade       = valS("subgrade");
+      var grade          = subgrade.charAt(0);
 
       return {
         grade: grade, subgrade: subgrade,
@@ -711,10 +646,10 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
       .then(function(resp){
         hideTyping();
         var text = "Sorry, I couldn’t generate a response.";
-        if (resp && resp.ok && resp.data && resp.data.choices && resp.data.choices[0] && resp.data.choices[0].message) {
-          text = resp.data.choices[0].message.content || text;
-        } else if (resp && !resp.ok) {
-          text = "Error " + resp.status;
+        if (resp && resp.ok && resp.data && resp.data.reply) {
+          text = resp.data.reply;
+        } else if (resp && resp.data && typeof resp.data.detail === "string") {
+          text = resp.data.detail;
         }
         appendMsg(text, "bot");
       })

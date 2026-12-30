@@ -21,3 +21,9 @@ env/
 
 # Env files (keep local)
 .env
+
+# Local database
+*.db
+
+# Test coverage output
+.coverage

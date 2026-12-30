@@ -1,0 +1,117 @@
+{
+  "data": "synthetic",
+  "rows": {
+    "train": 24000,
+    "validation": 8000,
+    "test": 8000
+  },
+  "default_rate": 0.1808,
+  "chosen_model": "logistic_regression",
+  "validation": {
+    "logistic_regression": {
+      "auc": 0.7513,
+      "brier": 0.1258,
+      "calibration_error": 0.0128
+    },
+    "random_forest_balanced": {
+      "auc": 0.747,
+      "brier": 0.1859,
+      "calibration_error": 0.2341
+    },
+    "random_forest_calibrated": {
+      "auc": 0.7488,
+      "brier": 0.126,
+      "calibration_error": 0.0074
+    }
+  },
+  "test": {
+    "logistic_regression": {
+      "auc": 0.75,
+      "brier": 0.1266,
+      "calibration_error": 0.0106
+    },
+    "random_forest_balanced": {
+      "auc": 0.7431,
+      "brier": 0.1856,
+      "calibration_error": 0.2319
+    },
+    "random_forest_calibrated": {
+      "auc": 0.7442,
+      "brier": 0.1272,
+      "calibration_error": 0.0067
+    }
+  },
+  "best_possible_test": {
+    "auc": 0.754,
+    "brier": 0.1254,
+    "calibration_error": 0.0051
+  },
+  "decision_bands": {
+    "APPROVE": {
+      "share": 0.339,
+      "default_rate": 0.063
+    },
+    "CONDITIONAL": {
+      "share": 0.435,
+      "default_rate": 0.156
+    },
+    "REJECT": {
+      "share": 0.226,
+      "default_rate": 0.404
+    }
+  },
+  "feature_importance": [
+    {
+      "name": "payment_to_income",
+      "auc_drop": 0.0388
+    },
+    {
+      "name": "sub_grade_num",
+      "auc_drop": 0.0325
+    },
+    {
+      "name": "dti",
+      "auc_drop": 0.0277
+    },
+    {
+      "name": "revol_util",
+      "auc_drop": 0.0239
+    },
+    {
+      "name": "delinq_2yrs",
+      "auc_drop": 0.0083
+    },
+    {
+      "name": "major_derogatory",
+      "auc_drop": 0.0068
+    },
+    {
+      "name": "purpose",
+      "auc_drop": 0.0035
+    },
+    {
+      "name": "inquiries_6mo",
+      "auc_drop": 0.0031
+    },
+    {
+      "name": "public_records",
+      "auc_drop": 0.0018
+    },
+    {
+      "name": "employment_years",
+      "auc_drop": 0.0018
+    },
+    {
+      "name": "home_ownership",
+      "auc_drop": 0.0002
+    },
+    {
+      "name": "open_accounts",
+      "auc_drop": -0.0
+    },
+    {
+      "name": "ever_delinquent",
+      "auc_drop": -0.0001
+    }
+  ]
+}
