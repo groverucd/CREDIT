@@ -118,6 +118,7 @@ curl -X POST http://localhost:8000/score -H "Content-Type: application/json" -d 
 | `ADMIN_KEY` | empty, history off | Password for the history routes |
 | `APPROVE_BELOW`, `REJECT_ABOVE` | `0.10`, `0.25` | Decision cutoffs |
 | `CEREBRAS_API_KEY` | empty, chat off | Key for the chat assistant |
+| `SHOW_CHAT` | `no` | Set to `yes` to show the chat button |
 
 ## Known limits
 

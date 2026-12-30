@@ -451,6 +451,8 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
 
     // Fill in the cutoffs and the feature chart from the live model.
     fetch(`${BASE}/model_info`).then(r => r.json()).then(info => {
+      const chatButton = $("aiHelpBtn");
+      if (chatButton) chatButton.hidden = !info.show_chat;
       const pctText = (x) => `${Math.round(x * 100)}%`;
       document.querySelectorAll("[data-approve]").forEach(el => { el.textContent = pctText(info.thresholds.approve_below); });
       document.querySelectorAll("[data-reject]").forEach(el => { el.textContent = pctText(info.thresholds.reject_above); });
