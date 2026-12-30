@@ -116,7 +116,7 @@ curl -X POST http://localhost:8000/score -H "Content-Type: application/json" -d 
 | --- | --- | --- |
 | `DATABASE_URL` | local SQLite file | PostgreSQL connection string |
 | `ADMIN_KEY` | empty, history off | Password for the history routes |
-| `THRESH_APPROVE`, `THRESH_REJECT` | `0.10`, `0.25` | Decision cutoffs |
+| `APPROVE_BELOW`, `REJECT_ABOVE` | `0.10`, `0.25` | Decision cutoffs |
 | `CEREBRAS_API_KEY` | empty, chat off | Key for the chat assistant |
 
 ## Known limits

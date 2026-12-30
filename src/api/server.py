@@ -69,7 +69,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/health")
     def health(request: Request):
-        return {"status": "ok", "model_version": request.app.state.model.version}
+        return {"status": "ok", "model_version": request.app.state.model.version,
+                "database": request.app.state.store.engine.dialect.name}
 
     @app.get("/model_info")
     def model_info(request: Request):

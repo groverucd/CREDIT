@@ -17,11 +17,11 @@ def _env_int(name: str, default: str):
 
 @dataclass(frozen=True)
 class Settings:
-    model_path: str = _env("MODEL_PATH", "models/credit_model.json")
+    model_path: str = _env("MODEL_FILE", "models/credit_model.json")
     metrics_path: str = _env("METRICS_PATH", "models/metrics.json")
     database_url: str = _env("DATABASE_URL", "sqlite:///equilibrai.db")
-    approve_below: float = _env_float("THRESH_APPROVE", "0.10")
-    reject_above: float = _env_float("THRESH_REJECT", "0.25")
+    approve_below: float = _env_float("APPROVE_BELOW", "0.10")
+    reject_above: float = _env_float("REJECT_ABOVE", "0.25")
     admin_key: str = _env("ADMIN_KEY", "")
     cerebras_api_key: str = _env("CEREBRAS_API_KEY", "")
     cerebras_model: str = _env("CEREBRAS_MODEL", "llama3.1-8b")

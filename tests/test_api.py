@@ -1,11 +1,22 @@
 import httpx
 import pytest
 
+from src.core.config import Settings
 from tests.conftest import ADMIN
 
 
 def test_health(client):
-    assert client.get("/health").json()["status"] == "ok"
+    body = client.get("/health").json()
+    assert body["status"] == "ok"
+    assert body["database"] in {"sqlite", "postgresql"}
+
+
+def test_settings_left_over_from_version_1_are_ignored(monkeypatch):
+    monkeypatch.setenv("MODEL_PATH", "models/credit_model.pkl")
+    monkeypatch.setenv("THRESH_APPROVE", "0.33")
+    settings = Settings()
+    assert settings.model_path.endswith(".json")
+    assert settings.approve_below == 0.10
 
 
 def test_score_returns_a_decision_and_saves_it(client, applicant):
