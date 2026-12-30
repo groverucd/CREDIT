@@ -24,7 +24,7 @@ class Settings:
     reject_above: float = _env_float("REJECT_ABOVE", "0.25")
     admin_key: str = _env("ADMIN_KEY", "")
     cerebras_api_key: str = _env("CEREBRAS_API_KEY", "")
-    cerebras_model: str = _env("CEREBRAS_MODEL", "llama3.1-8b")
+    cerebras_model: str = _env("CEREBRAS_MODEL", "gpt-oss-120b")
     score_limit_per_minute: int = _env_int("SCORE_LIMIT_PER_MINUTE", "60")
     chat_limit_per_minute: int = _env_int("CHAT_LIMIT_PER_MINUTE", "10")
 
