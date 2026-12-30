@@ -76,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def model_info(request: Request):
         return {
             "model_version": request.app.state.model.version,
+            "show_chat": settings.show_chat == "yes" and bool(settings.cerebras_api_key),
             "thresholds": {"approve_below": settings.approve_below,
                            "reject_above": settings.reject_above},
             **json.loads(Path(settings.metrics_path).read_text()),

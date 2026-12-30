@@ -90,7 +90,10 @@ def test_chat_cannot_be_given_system_instructions(client):
     assert client.post("/api/ai-chat", json=body).status_code == 422
 
 
-def test_chat_without_a_key_says_so(client):
+def test_chat_without_a_key_says_so(client, make_client):
+    assert client.get("/model_info").json()["show_chat"] is False
+    ready = make_client(cerebras_api_key="k", show_chat="yes")
+    assert ready.get("/model_info").json()["show_chat"] is True
     body = {"messages": [{"role": "user", "content": "What is DTI?"}]}
     assert client.post("/api/ai-chat", json=body).status_code == 503
 

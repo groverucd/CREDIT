@@ -25,6 +25,7 @@ class Settings:
     admin_key: str = _env("ADMIN_KEY", "")
     cerebras_api_key: str = _env("CEREBRAS_API_KEY", "")
     cerebras_model: str = _env("CEREBRAS_MODEL", "gpt-oss-120b")
+    show_chat: str = _env("SHOW_CHAT", "no")  # "yes" puts the chat button on the page
     score_limit_per_minute: int = _env_int("SCORE_LIMIT_PER_MINUTE", "60")
     chat_limit_per_minute: int = _env_int("CHAT_LIMIT_PER_MINUTE", "10")
 
