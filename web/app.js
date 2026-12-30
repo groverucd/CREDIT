@@ -5,10 +5,14 @@
     const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
     const pct = (a, b) => (b > 0 ? (a / b) * 100 : 0);
     const apiBaseEl = $("apiBase"); if (apiBaseEl) apiBaseEl.textContent = BASE;
+    // Visual effects are optional: without WebGL or a CDN script, the form must still work.
+    const decorate = (effect) => {
+      try { effect(); } catch (err) { console.warn("Skipped visual effect:", effect.name, err); }
+    };
     const yearEl = $("year"); if (yearEl) yearEl.textContent = new Date().getFullYear();
   
     // ------------- Three.js background -------------
-    (function stars() {
+    decorate(function stars() {
       const canvas = $("bg3d");
       if (!canvas || !window.THREE) return;
       
@@ -63,10 +67,10 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
       // -------- Theme toggle: flips CSS vars + stars color white<->black --------
 
       // ---- Dark Mode Toggle ----
-})();
+    });
   
     // ------------- GSAP + ScrollTrigger (HERO + MOSAIC ONLY) -------------
-    (function gsapAnims() {
+    decorate(function gsapAnims() {
       if (!window.gsap) return;
       gsap.registerPlugin(ScrollTrigger);
   
@@ -92,10 +96,10 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
           });
         });
       }
-    })();
+    });
   
     // ------------- Scroll-driven Credit Dial (pinned, ticks) -------------
-    (function dial() {
+    decorate(function dial() {
       if (!window.gsap) return;
       const section = document.querySelector("#dial");
       const svg = document.querySelector(".dial-svg");
@@ -195,10 +199,10 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
           pointer.setAttribute("fill", color);
         }
       });
-    })();
+    });
   
     // ============ POST-DIAL ANIMATIONS (About, Training, CTA, Demo) ============
-    (function postDialAnims() {
+    decorate(function postDialAnims() {
       if (!window.gsap || !window.ScrollTrigger) return;
   
       // ABOUT: copy + viz enter
@@ -258,7 +262,7 @@ window.__starsRenderer = renderer; // optional if you ever need renderer later
         backgroundPositionY: "-4vh",
         scrollTrigger: { trigger: "#cta", start: "top bottom", end: "bottom top", scrub: 0.5 }
       });
-    })();
+    });
   
     // ------------- Wizard + API + Funny loader -------------
     const steps = Array.from(document.querySelectorAll(".step"));
