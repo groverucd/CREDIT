@@ -117,3 +117,10 @@ def test_chat_hides_provider_errors(make_client, monkeypatch):
         "/api/ai-chat", json={"messages": [{"role": "user", "content": "hi"}]})
     assert response.status_code == 502
     assert "secret-key" not in response.text
+
+    # An empty answer is a failure too, not a blank chat bubble.
+    _fake_provider(monkeypatch, httpx.Response(
+        200, json={"choices": [{"message": {"content": ""}}]}))
+    response = client.post(
+        "/api/ai-chat", json={"messages": [{"role": "user", "content": "hi"}]})
+    assert response.status_code == 502

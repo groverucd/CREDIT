@@ -143,7 +143,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         payload = {
             "model": settings.cerebras_model,
             "temperature": 0.2,
-            "max_tokens": 400,
+            "reasoning_effort": "low",
+            "max_completion_tokens": 1000,  # includes the model's hidden reasoning
             "messages": [{"role": "system", "content": CHAT_PROMPT},
                          *(m.model_dump() for m in body.messages)],
         }
@@ -153,7 +154,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     CEREBRAS_URL, json=payload,
                     headers={"Authorization": f"Bearer {settings.cerebras_api_key}"})
                 response.raise_for_status()
-                return {"reply": response.json()["choices"][0]["message"]["content"]}
+                reply = response.json()["choices"][0]["message"]["content"]
+                if not reply:
+                    raise ValueError("The provider sent an empty reply")
+                return {"reply": reply}
         except (httpx.HTTPError, KeyError, IndexError, ValueError):
             log.exception("Chat provider failed")  # details stay in our logs
             raise HTTPException(502, "The assistant is unavailable right now")
