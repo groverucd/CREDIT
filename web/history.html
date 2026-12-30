@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Decision history - EquilibrAI</title>
+  <link rel="stylesheet" href="history.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Decision history</h1>
+      <a href="index.html">Back to the demo</a>
+    </header>
+
+    <form id="login">
+      <label for="key">Admin key</label>
+      <div class="row">
+        <input id="key" type="password" autocomplete="off" required />
+        <button>Open</button>
+      </div>
+      <p id="message" role="status"></p>
+    </form>
+
+    <div id="content" hidden>
+      <section id="cards" aria-label="Totals"></section>
+
+      <section>
+        <h2>Do applicants still look like the training data?</h2>
+        <p id="driftNote"></p>
+        <div class="scroll"><table id="drift" hidden>
+          <thead><tr><th>Input</th><th>PSI</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </section>
+
+      <section>
+        <h2>Decisions</h2>
+        <div class="scroll"><table id="decisions">
+          <thead><tr><th>ID</th><th>Time</th><th>Loan</th><th>Income</th><th>Grade</th><th>Risk</th><th>Decision</th><th>Model</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <button id="more" type="button">Load more</button>
+      </section>
+    </div>
+  </main>
+  <script src="history.js"></script>
+</body>
+</html>

@@ -5,18 +5,30 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
     env:
-      PYTHONPATH: .
+      TEST_DATABASE_URL: postgresql://postgres:ci@localhost:5432/test
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run tests
-        run: pytest -q
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest --cov=src --cov-report=term-missing
+      - name: Build the image and check that it starts
+        run: |
+          docker build -t equilibrai .
+          docker run -d --name app -p 8000:8000 equilibrai
+          for i in $(seq 20); do curl -fs localhost:8000/health && exit 0; sleep 1; done
+          docker logs app; exit 1

@@ -807,3 +807,41 @@ body[data-theme="light"] .video-section .video-overlay .overlay-sub{
 body[data-theme="light"] .video-section .video-overlay{
   color:#111 !important;
 }
+
+/* ---------- Fixes ---------- */
+/* Light mode: these used dark backgrounds with dark text, so nothing was readable */
+body[data-theme="light"] :is(input, select, .btn-ghost, .result-card, .badge, .reasons){
+  background:#fff !important; color:#0f172a !important; border-color:#c9d2e3 !important;
+}
+body[data-theme="light"] .badge.approve{ color:#047857 !important; border-color:#047857 !important; }
+body[data-theme="light"] .badge.conditional{ color:#b45309 !important; border-color:#b45309 !important; }
+body[data-theme="light"] .badge.reject{ color:#b91c1c !important; border-color:#b91c1c !important; }
+body[data-theme="light"] :is(.reasons summary, #reasonsList li, .pd-k){ color:#0f172a !important; }
+/* The theme button sat on top of the GitHub link */
+.hud .theme-toggle, .theme-toggle{ position:static !important; }
+/* The dial was wider than a phone screen, which made the page scroll sideways */
+.dial-container{ width:min(560px, 100%); }
+.dial-wrap{ box-sizing:border-box; width:100%; }
+.viz-heading{ margin:0 0 12px; font-size:18px; }
+.viz-bars{ width:100%; max-width:420px; display:block; margin:0 auto; }
+body[data-theme="light"] #about .viz-bars text{ fill:#334155; }
+/* Form fields ran past the edge of a phone screen */
+#demo .panel{ box-sizing:border-box; max-width:100%; }
+#demo .grid > *{ min-width:0; }
+#demo :is(input, select){ width:100%; min-width:0; box-sizing:border-box; }
+
+/* Results */
+.result-line{ margin:12px 0 0; }
+.result-line.strong{ font-weight:700; }
+#reasonsList li.raises{ color:#fca5a5; }
+#reasonsList li.lowers{ color:#6ee7b7; }
+body[data-theme="light"] #reasonsList li.raises{ color:#b91c1c !important; }
+body[data-theme="light"] #reasonsList li.lowers{ color:#047857 !important; }
+/* The wizard shows one step at a time */
+.step{ display:none; }
+.step.active{ display:block; }
+/* Phone layout */
+#demo, #demo > *, #demo .panel{ min-width:0; }
+#demo .form-actions{ display:flex; flex-wrap:wrap; gap:8px; }
+#status:empty{ display:none; }
+#demo .result-line{ color:var(--text); transition:none; }
