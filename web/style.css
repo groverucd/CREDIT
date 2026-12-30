@@ -845,3 +845,6 @@ body[data-theme="light"] #reasonsList li.lowers{ color:#047857 !important; }
 #demo .form-actions{ display:flex; flex-wrap:wrap; gap:8px; }
 #status:empty{ display:none; }
 #demo .result-line{ color:var(--text); transition:none; }
+
+/* Loading text sits on a white card in light mode, so it needs a dark color. */
+body[data-theme="light"] #status{ color:#334155; text-shadow:none; }
